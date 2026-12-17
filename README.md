@@ -1,44 +1,44 @@
-# HAMO CONTROL — Smart Device & Digital Command Center
+# هامـو كنترول — مركز التحكم في جهازك وخدماتك الرقمية
 
-A complete, working web application built with plain HTML5, CSS3 and JavaScript. No build step, no backend, no tracking. Every reading it shows comes from your own browser or from a public service you explicitly ask it to contact.
+تطبيق ويب كامل وشغال، مبني بـ HTML5 وCSS3 وJavaScript بس. مفيش build step، مفيش سيرفر، ومفيش تتبع. كل رقم بتشوفه جاي من المتصفح بتاعك، أو من خدمة عامة انت اللي طلبت منها بنفسك.
 
-**Live site:** published with GitHub Pages from the `main` branch (root folder).
+**الموقع اللايف:** منشور على GitHub Pages من فرع `main` (فولدر الروت).
 
 ---
 
-## 1. Running it locally
+## 1. تشغيله عندك
 
-The app is static, but the Service Worker and the clipboard/Crypto APIs need a real HTTP origin (not `file://`). Any static server works:
+التطبيق ملفات ثابتة، بس الـ Service Worker والحافظة (Clipboard) وWeb Crypto محتاجين أصل HTTP حقيقي، مش `file://`. أي سيرفر ملفات ثابتة بيمشي:
 
 ```bash
-# Python (already installed on most systems)
+# Python (موجود على أغلب الأجهزة)
 cd HAMO-CONTROL
 python3 -m http.server 8080
-# then open http://localhost:8080/
+# بعدين افتح http://localhost:8080/
 ```
 
 ```bash
-# or Node.js
+# أو Node.js
 npx serve .
 ```
 
 ```bash
-# or VS Code: "Live Server" extension → Open with Live Server
+# أو في VS Code: إضافة "Live Server" → Open with Live Server
 ```
 
-Open the address the server prints. `localhost` counts as a secure context, so the Service Worker, Web Crypto hashing and clipboard all work there.
+افتح العنوان اللي السيرفر بيطبعه. `localhost` بيتعامل كـ secure context، فالـ Service Worker والـ Web Crypto والـ Clipboard شغالين عليه عادي.
 
-## 2. Publishing on GitHub Pages
+## 2. النشر على GitHub Pages
 
-**Option A — this repository (already done)**
+**الطريقة الأولى — الريبو ده (متعمل خلاص)**
 
-1. Push the project to the `main` branch of a public repository.
-2. In the repository: **Settings → Pages**.
-3. Under *Build and deployment* choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-4. Wait for the deployment to finish. The site is served at
+1. ارفع المشروع على فرع `main` في ريبو public.
+2. من الريبو: **Settings → Pages**.
+3. تحت *Build and deployment* اختار **Deploy from a branch**، الفرع **main**، والفولدر **/ (root)**، وبعدين **Save**.
+4. استنى النشر يخلص. الموقع بيبقى على
    `https://<username>.github.io/<repository>/`.
 
-**Option B — a new copy**
+**الطريقة التانية — نسخة جديدة**
 
 ```bash
 git init
@@ -49,98 +49,100 @@ git remote add origin https://github.com/<username>/HAMO-CONTROL.git
 git push -u origin main
 ```
 
-Then enable Pages as in Option A. Nothing else is required: there is no build, no npm install, no environment variables. The paths in the app are all relative, so it works from a repository sub-path as well as from a custom domain root.
+وبعدين فعّل Pages زي الطريقة الأولى. مفيش أي خطوة زيادة: مفيش build، مفيش `npm install`، ومفيش متغيرات بيئة. كل المسارات في التطبيق نسبية، فبيشتغل من فولدر جوه الريبو زي ما بيشتغل من دومين لوحده.
 
-## 3. Files
+## 3. الملفات
 
 ```
-index.html                 Shell: loading screen, sidebar, top bar, script order
-manifest.webmanifest       PWA manifest (name, icons, shortcuts, standalone display)
-sw.js                      Service worker: core cache + offline navigation
-css/base.css               Design tokens, themes, reset, loading screen, toasts
-css/app.css                Layout, sidebar, cards, controls, responsive rules
-js/i18n.js                 English + Arabic dictionary and translation helper
-js/ui.js                   Icons, DOM helpers, toasts, modals, formatters, detection
-js/store.js                Settings, statistics, network log (localStorage)
-                           + files, folders, notes (IndexedDB)
-js/charts.js               Small hand-written SVG charts (line, bars, gauge, donut)
-js/app.js                  Shell: routing, navigation, clock, theme, PWA wiring
-js/sections/dashboard.js   Live dashboard
-js/sections/internet.js    Speed, latency, stability, IP, reachability, log
-js/sections/device.js      Device, display, hardware, technology, PWA status
-js/sections/files.js       File manager + image convert/compress
-js/sections/tools.js       Tool registry and tool grid
-js/tools/create.js         QR, barcode, password generator
-js/tools/convert.js        Encoder, Base64, JSON, HTML/CSS/JS formatters, hash,
-                           units, colour picker
-js/tools/time.js           Calculator, stopwatch, timer, world clock, notes
-js/sections/performance.js Benchmarks, resource timing, history, HTML report
-js/sections/security.js    Password strength, link reputation, HTTPS, permissions
-js/sections/settings.js    Appearance, language, notifications, privacy, data
-vendor/                    Third-party libraries, stored locally (see credits)
-icons/                     App icons (192, 512, maskable) and favicon
+index.html                 الهيكل: شاشة التحميل، القايمة الجانبية، الشريط العلوي، ترتيب السكربتات
+manifest.webmanifest       ملف تعريف الـ PWA (الاسم، الأيقونات، الاختصارات، وضع standalone)
+sw.js                      Service Worker: كاش الملفات الأساسية + فتح الموقع أوفلاين
+css/base.css               الألوان والثيمات والـ reset وشاشة التحميل والتنبيهات
+css/app.css                التخطيط، القايمة، الكروت، العناصر، وقواعد الشاشات المختلفة
+js/i18n.ar.js              كل النصوص بالمصري
+js/i18n.js                 القاموس الإنجليزي وأداة الترجمة
+js/ui.js                   الأيقونات، أدوات DOM، التنبيهات، النوافذ، التنسيقات، كشف المتصفح
+js/store.js                الإعدادات والإحصائيات وسجل الشبكة (localStorage)
+                           + الملفات والفولدرات والملاحظات (IndexedDB)
+js/charts.js               رسوم SVG مكتوبة بإيدينا (خط، أعمدة، عداد دائري، دونت)
+js/app.js                  الهيكل: التوجيه، القايمة، الساعة، الثيم، توصيل الـ PWA
+js/sections/dashboard.js   الداشبورد اللايف
+js/sections/internet.js    السرعة، البينج، الاستقرار، الـ IP، الوصول، والسجل
+js/sections/device.js      الجهاز والشاشة والعتاد والتقنيات وحالة الـ PWA
+js/sections/files.js       مدير الملفات + تحويل وضغط الصور
+js/sections/tools.js       سجل الأدوات وشبكة الأدوات
+js/tools/create.js         QR، باركود، مولّد باسورد
+js/tools/convert.js        ترميز، Base64، JSON، منسّقات HTML/CSS/JS، هاش، وحدات، ألوان
+js/tools/time.js           آلة حاسبة، ساعة إيقاف، مؤقّت، ساعة العالم، ملاحظات
+js/sections/performance.js اختبارات الأداء وتوقيت الموارد والسجل والتقرير
+js/sections/security.js    قوة الباسورد، سمعة اللينك، HTTPS، الأذونات، النصايح
+js/sections/settings.js    الشكل واللغة والإشعارات والخصوصية والبيانات
+vendor/                    مكتبات خارجية متخزنة محليًا (شوف الحقوق)
+icons/                     أيقونات التطبيق (192، 512، maskable) والـ favicon
 ```
 
-## 4. What each section does
+## 4. كل قسم بيعمل إيه
 
-**Dashboard** — live clock and date, connection status and the Network Information API values, battery level and charging state, browser and OS, screen and viewport, storage quota, usage counters counted locally, a seven-day activity chart and a capability snapshot. Anything the browser refuses to expose is labelled as unavailable.
+**الداشبورد** — الساعة والتاريخ لايف، حالة الاتصال وقيم واجهة Network Information، نسبة البطارية وحالة الشحن، المتصفح ونظام التشغيل، الشاشة ومساحة العرض، مساحة التخزين، عدادات استخدام بتتحسب على جهازك، رسم لنشاطك في آخر 7 أيام، ولمحة عن إمكانيات المتصفح. أي حاجة المتصفح ما بيقولهاش بتظهر "مش متاح".
 
-**Internet tools** — download/upload throughput measured against Cloudflare's public speed test endpoints, latency and jitter from repeated probes, a stability test that reports spread across samples, public IP lookup through ipify (only when you press the button), a reachability test against four sites, and a stored log of past results.
+**أدوات النت** — سرعة التنزيل والرفع مقاسة على سيرفرات اختبار Cloudflare العامة، زمن الاستجابة والتذبذب من قياسات متكررة، اختبار استقرار بيوريك تباين القراءات، جلب الـ IP العام من ipify (بس لما تدوس الزرار)، اختبار وصول لأربع مواقع، وسجل بالنتايج القديمة.
 
-**Device information** — browser, version, engine, OS, platform, languages, time zone, user agent, screen and viewport, pixel ratio, colour depth, orientation, touch support, logical processors, device memory where reported, GPU renderer from WebGL, 40 capability checks and PWA status.
+**بيانات الجهاز** — المتصفح والإصدار والمحرّك، نظام التشغيل، المنصة، اللغات، المنطقة الزمنية، معرّف المتصفح، الشاشة ومساحة العرض، كثافة البكسل، عمق اللون، اتجاه الشاشة، دعم اللمس، عدد المعالجات، ذاكرة الجهاز لو المتصفح بيقولها، كرت الرسومات من WebGL، 40 فحص دعم تقنيات، وحالة الـ PWA.
 
-**File manager** — files you pick are stored in this browser's IndexedDB. Search, sort by name/size/type/date, virtual folders, previews for images, audio, video, PDF and text, download, delete, plus image conversion (JPEG/PNG/WebP) and compression with a quality and size control. The site can only read files you choose; it cannot browse your device.
+**الملفات** — الملفات اللي بتختارها بتتخزن في IndexedDB جوه المتصفح ده. بحث، ترتيب بالاسم أو الحجم أو النوع أو التاريخ، فولدرات، معاينة للصور والصوت والفيديو وPDF والنصوص، تنزيل، حذف، وتحويل الصور (JPEG/PNG/WebP) وضغطها بجودة وأقصى عرض تحدده انت. الموقع بيقدر يقرا بس الملفات اللي انت تختارها، ومش قادر يتصفح جهازك.
 
-**Advanced tools (17)** — QR generator, barcode generator (CODE128, CODE39, EAN13, EAN8, UPC, ITF14, MSI, pharmacode, codabar, CODE93), password generator, text encoder/decoder (URL, HTML, hex, ROT13), Base64 converter for text and files, JSON formatter/minifier/key sorter, HTML, CSS and JavaScript formatters, SHA-1/256/384/512 hash generator, colour picker with HEX/RGB/HSL/HSV and shades, unit converter (8 categories), scientific calculator with a real expression parser, stopwatch with laps, countdown timer with tone and notification, world clock, and a notes manager.
+**الأدوات المتقدمة (17)** — مولّد QR، مولّد باركود (CODE128 وCODE39 وEAN13 وEAN8 وUPC وITF14 وMSI وpharmacode وcodabar وCODE93)، مولّد باسورد، ترميز وفك ترميز (URL وHTML وhex وROT13)، محوّل Base64 للنصوص والملفات، منسّق JSON (تنسيق وتصغير وترتيب مفاتيح)، منسّقات HTML وCSS وJavaScript، مولّد هاش SHA-1/256/384/512، منتقي ألوان بـ HEX/RGB/HSL/HSV وتدرجات، محوّل وحدات (8 فئات)، آلة حاسبة علمية بمحلّل تعبيرات حقيقي، ساعة إيقاف بلفات، مؤقّت تنازلي بصوت وإشعار، ساعة العالم، ومدير ملاحظات.
 
-**Performance centre** — JavaScript execution benchmark, a 2,500-node render/layout measurement, a two-second animation frame count, main-thread task delay, page resource timing and navigation timing. Runs are stored so you can compare them, and the report downloads as a self-contained HTML file.
+**الأداء** — اختبار تنفيذ JavaScript، قياس رسم وتخطيط لـ 2,500 عنصر، عدّ إطارات لحركة ثانيتين، تأخير الخيط الرئيسي، توقيت موارد الصفحة وتوقيت التحميل. التشغيلات بتتحفظ عشان تقارن، والتقرير بينزل ملف HTML قايم بذاته.
 
-**Security centre** — the link check is bounded and fails honestly: every external call has an 8–10 second ceiling, a failure is typed (unreachable, timeout, HTTP error, response that is not a DNS or registry record), the resolver attempt line names which service failed and why, and a check that could not consult the blocklist is labelled **Blocklist not checked** rather than clean. Plain `http://` links get their own warning. Local password strength analysis with pattern checks and an entropy estimate, strong password generation, a link reputation lookup that sends **only the hostname** to Cloudflare's security DNS and to the domain registry (RDAP) after you tick consent, an HTTPS explanation, the site's own permission states, and protection tips. Nothing you type is stored or transmitted.
+**الأمان** — فحص اللينك محدد ومتسق: كل نداء خارجي ليه سقف 8–10 ثواني، وكل فشل بيتصنف (مش قادر يوصل، أو timeout، أو خطأ HTTP، أو رد مش سجل DNS/ريجستري)، وسطر "محاولات الريزولفر" بيقول مين فشل وليه. أي فحص ما قدرش يوصل لقايمة الحجب بيتكتب عليه **قايمة الحجب ما اتفحصتش**، مش "نظيف". ولينكات `http://` ليها تحذير لوحدها. وكمان تحليل قوة الباسورد محليًا بفحص الأنماط وتقدير الإنتروبيا، توليد باسورد قوي، فحص سمعة اللينك اللي بيبعت **اسم الدومين بس** لخدمة DNS الأمنية من Cloudflare ولسجل النطاقات (RDAP) بعد ما توافق، شرح HTTPS، أذونات الموقع نفسه، ونصايح للحماية. أي حاجة بتكتبها مش بتتخزن ومش بتتبعت.
 
-**Settings** — theme, accent colour, font size, motion, language (English/العربية with full RTL), notification permission, local statistics switch, export/import of settings as JSON, and a reset that clears only HAMO CONTROL data.
+**الإعدادات** — الثيم، اللون الأساسي، حجم الخط، الحركة، اللغة (مصري/English مع RTL كامل)، إذن الإشعارات، مفتاح الإحصائيات المحلية، تصدير واستيراد الإعدادات كـ JSON، وتصفير بيمسح بيانات هامـو كنترول بس.
 
-## 5. Which tools need internet
+## 5. إيه اللي محتاج نت
 
-| Works offline | Needs internet |
+| شغال أوفلاين | محتاج نت |
 | --- | --- |
-| Dashboard readings (except IP), device info, file manager, all 17 tools, notes, performance tests, password strength, HTTPS and permission panels, settings | Speed/latency/stability tests, public IP lookup, reachability test, link reputation lookup |
+| قراءات الداشبورد (ما عدا الـ IP)، بيانات الجهاز، مدير الملفات، الـ 17 أداة، الملاحظات، اختبارات الأداء، قوة الباسورد، شرح HTTPS والأذونات، الإعدادات | اختبارات السرعة والبينج والاستقرار، جلب الـ IP، اختبار الوصول، فحص سمعة اللينك |
 
-The interface itself opens offline once the service worker has cached the core files. The service worker is scoped to this project's directory and its cache names are prefixed with `hamo-control-`, so it cannot interfere with another site that shares the same `github.io` origin.
+الواجهة نفسها بتفتح أوفلاين بعد ما الـ Service Worker يحفظ الملفات الأساسية. الـ Service Worker محدود على فولدر المشروع بس، وأسماء الكاش كلها بادئها `hamo-control-`، فمش بيتدخل في موقع تاني شغال على نفس أصل `github.io`.
 
-## 6. Storage and privacy
+## 6. التخزين والخصوصية
 
-- Settings, statistics, network log and performance runs live in `localStorage` under keys beginning `hamo-control.`.
-- Files, folders and notes live in the IndexedDB database `hamo-control-db`.
-- Nothing is uploaded. There is no analytics, no account and no server.
-- This is ordinary browser storage: it is not encrypted, and clearing site data (or the browser's own cleanup) deletes it. Keep a copy of anything you would not want to lose.
-- Password fields are transient: they are never saved and never sent.
+- الإعدادات والإحصائيات وسجل الشبكة وتشغيلات الأداء في `localStorage` تحت مفاتيح بتبدأ بـ `hamo-control.`.
+- الملفات والفولدرات والملاحظات في قاعدة IndexedDB اسمها `hamo-control-db`.
+- مفيش أي رفع لأي حاجة. مفيش تحليلات، ولا حساب، ولا سيرفر.
+- ده تخزين المتصفح العادي: **مش مشفّر**، ولو مسحت بيانات الموقع (أو المتصفح نضّفها لوحده) بيروح. خد نسخة من أي حاجة مش عايز تخسرها.
+- خانات الباسورد مؤقتة: مش بتتحفظ ومش بتتبعت.
 
-## 7. Browser support
+## 7. المتصفحات المدعومة
 
-Tested in Chrome (desktop and a 390 × 844 phone viewport). Built for current Chromium, Firefox and Safari: features that a browser does not implement are shown as unavailable rather than faked. Some values (battery, device memory, Network Information, data saver, GPU renderer) are only exposed by some browsers.
+متجرب على Chrome (كمبيوتر وموبايل بمقاس 390 × 844). مبني لـ Chromium وFirefox وSafari الحديثين: أي حاجة المتصفح مش بينفّذها بتظهر "مش متاح" بدل ما نألّفها. بعض القيم (البطارية، ذاكرة الجهاز، معلومات الشبكة، توفير البيانات، كرت الرسومات) بيكشفها بعض المتصفحات بس.
 
-## 8. Credits
+## 8. الحقوق
 
-Third-party libraries are stored locally in `vendor/`, not loaded from a CDN, so the app keeps working offline:
+المكتبات الخارجية متخزنة محليًا في `vendor/`، مش محمّلة من CDN، عشان التطبيق يفضل شغال أوفلاين:
 
-- **qrcode-generator** by Kazuhiko Arase — MIT
-- **JsBarcode** by Johan Lindell — MIT
+- **qrcode-generator** لـ Kazuhiko Arase — MIT
+- **JsBarcode** لـ Johan Lindell — MIT
 - **js-beautify** — MIT
 
-Everything else is written for this project. Icons are hand-written SVG paths.
+الباقي كله مكتوب للمشروع ده. الأيقونات مسارات SVG مكتوبة بإيدينا.
 
-## 9. Language
+## 9. اللغة
 
-The app opens in **Egyptian colloquial Arabic** with a full RTL layout; the English version is one tap away on the globe button in the top bar and the choice is remembered. Every user-facing string lives in two files: `js/i18n.ar.js` (Egyptian Arabic) and the `EN` table inside `js/i18n.js`. Technical names people say in English (QR, JSON, Base64, API, PWA, URL, timeout) stay in English inside the Arabic sentence. Numbers and clock times use Latin digits in both languages.
+التطبيق بيفتح بـ**العامية المصرية** وبتخطيط RTL كامل. النسخة الإنجليزية على بعد دوسة واحدة من زرار الكرة الأرضية في الشريط العلوي، والاختيار بيتحفظ. كل نص بيظهر للمستخدم موجود في ملفين: `js/i18n.ar.js` (المصري) وجدول `EN` جوه `js/i18n.js`. الأسماء التقنية اللي الناس بتقولها بالإنجليزي (QR، JSON، Base64، API، PWA، URL، timeout) بتفضل إنجليزي جوه الجملة العربية. الأرقام والساعة بيستخدموا أرقام لاتينية في اللغتين.
 
-## 10. Updates and the service worker
+## 10. التحديثات والـ Service Worker
 
-The worker cache is versioned (`hamo-control-v<version>`). Each release bumps the constant in `sw.js`, so a returning visitor gets a new cache and the previous one is deleted during activation. `index.html` is fetched network-first, assets are stale-while-revalidate, and the worker script itself is registered with `updateViaCache: 'none'` so a new `sw.js` is seen on the next visit. When a new worker finishes installing while an old one is still in control, the page shows a "reload to update" bar; the Settings page has a **Check for updates** button that asks the browser directly.
+نسخة الكاش متسجلة (`hamo-control-v<version>`). كل إصدار بيزوّد الرقم في `sw.js`، فالزائر اللي راجع بياخد كاش جديد والقديم بيتمسح وقت الـ activation. `index.html` بيجيب من الشبكة الأول، والملفات بتتحدث في الخلفية (stale-while-revalidate)، والـ Service Worker نفسه مسجّل بـ `updateViaCache: 'none'` عشان `sw.js` الجديد يتشاف في الزيارة اللي بعدها. لما نسخة جديدة تخلص تحميل والقديمة لسه شغالة، الصفحة بتطلع شريط "اعمل reload عشان تتحدّث"، وفي الإعدادات زرار **شوف فيه تحديث** بيسأل المتصفح مباشرة.
 
-## 11. Version
+## 11. الإصدارات
 
-1.2.1 — Arabic copy review: fixed malformed words, broken verb forms and mixed prefixes across the Egyptian strings (including the storage/privacy line, the resolver failure wording and the HTTPS secure-context labels).
+1.2.1 — مراجعة النصوص العربية: تصحيح كلمات مكسورة وصيغ أفعال غلط وبادئات مختلطة في النصوص المصرية (منها سطر التخزين والخصوصية، وصياغة فشل الريزولفر، وتسميات الـ HTTPS).
 
-1.2.0 — full Egyptian Arabic interface as the default language with the English version kept, RTL layout verified at phone and desktop widths, Latin digits for numbers and clock times, and every hard-coded English string moved into the translation files.
+1.2.0 — واجهة عربية مصرية كاملة كلغة افتراضية مع الاحتفاظ بالنسخة الإنجليزية، والتأكد من التخطيط RTL على مقاس الموبايل والكمبيوتر، وأرقام لاتينية في الأرقام والساعة، ونقل كل نص إنجليزي كان متكتب جوه الكود لملفات الترجمة.
 
-1.1.3 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
+1.1.3 — سطر المسجّل في تقرير اللينك، إحصائيات الأيام بالتوقيت المحلي، تقييم باسورد بيفهم الأنماط مع توضيح إن الوقت تقديري، فحص لينك بيقول حدوده وعمره ما بيقول "آمن"، استخراج الدومين بيفهم امتدادات النطاقات، Service Worker بنسخة كاش وزرار تحديث، وتفسير لكل قراءة مش متاحة (البطارية والذاكرة والشبكة) حسب المتصفح.
+
+1.1.0 — الإصدار الأول الكامل.
