@@ -526,7 +526,26 @@
     'sec.dnsNoAnswer': 'Domain did not resolve',
     'sec.registry': 'Domain registry (RDAP)',
     'sec.ageYears': 'years old',
-    'sec.noKeyNote': 'These two services need no API key. Google Safe Browsing requires one, so it is not used here. A clean result is a signal, not a guarantee.'
+    'sec.noKeyNote': 'These two services need no API key. Google Safe Browsing requires one, so it is not used here.',
+    'sec.crackEstimate': 'Estimated time to guess',
+    'sec.crackNote': 'An estimate, not a measurement. It assumes an offline attacker making 10 billion guesses a second against a password with no recognisable pattern. Real tools and real passwords vary, and a predictable word or date falls far sooner.',
+    'sec.entropyNote': 'Estimated from length and the character types used, then reduced for patterns this page recognises (common words, repeats, keyboard runs, years).',
+    'sec.checkWord': 'No common word inside',
+    'sec.httpsWarn': 'This link uses plain HTTP, so anything sent over it can be read or changed on the way.',
+    'sec.dnsFallbackNote': 'Cloudflare did not answer, so no blocklist was checked. Only the domain record below was read.',
+    'sec.limitsTitle': 'What this check cannot tell you',
+    'sec.limitsBody': 'The blocklist only covers hosts already known to be malicious. A brand-new phishing domain, or a bad page on a hacked legitimate site, may not be listed yet. A clean result means "nothing known against this host", never "safe". Read the address bar yourself before you type anything.',
+    'sec.registrarLine': 'Registrar',
+    'sec.registeredOn': 'Registered',
+    'dev.whyBattery': 'Only Chromium browsers (Chrome, Edge, Opera) expose the Battery Status API, and only over HTTPS. Firefox and Safari do not implement it.',
+    'dev.whyMemory': 'navigator.deviceMemory exists only in Chromium browsers, and it reports a rounded approximation, not the real installed RAM.',
+    'dev.whyNetwork': 'The Network Information API is Chromium-only on Android and Chrome OS. Firefox and Safari do not report connection type or downlink.',
+    'dev.whyGpu': 'The renderer string comes from WebGL. Browsers that block WEBGL_debug_renderer_info, or devices without WebGL, return nothing here.',
+    'set.appVersion': 'App version',
+    'set.checkUpdates': 'Check for updates',
+    'set.updateNone': 'This is the latest version.',
+    'set.updateFound': 'A new version is downloading in the background. Reload to use it.',
+    'msg.newVersion': 'A new version of HAMO CONTROL is ready. Reload to update.'
   };
 
   const AR = {
@@ -1049,7 +1068,26 @@
     'sec.dnsNoAnswer': 'النطاق لم يُترجم إلى عنوان',
     'sec.registry': 'سجل النطاقات (RDAP)',
     'sec.ageYears': 'سنة',
-    'sec.noKeyNote': 'هاتان الخدمتان لا تحتاجان مفتاح API. خدمة Google Safe Browsing تحتاج مفتاحًا، لذلك لا تُستخدم هنا. النتيجة النظيفة مؤشر لا ضمان.'
+    'sec.noKeyNote': 'هاتان الخدمتان لا تحتاجان مفتاح API. خدمة Google Safe Browsing تحتاج مفتاحًا، لذلك لا تُستخدم هنا.',
+    'sec.crackEstimate': 'الزمن التقديري للتخمين',
+    'sec.crackNote': 'تقدير وليس قياسًا. يفترض مهاجمًا دون اتصال يجرب ١٠ مليار تخمين في الثانية على كلمة مرور بلا نمط معروف. الأدوات الحقيقية وكلمات المرور الحقيقية تختلف، وأي كلمة أو تاريخ متوقع يسقط أسرع بكثير.',
+    'sec.entropyNote': 'تُقدَّر من الطول وأنواع الأحرف المستخدمة، ثم تُخفَّض بسبب الأنماط التي تتعرف عليها الصفحة (كلمات شائعة، تكرار، تسلسل لوحة مفاتيح، سنوات).',
+    'sec.checkWord': 'لا تحتوي كلمة شائعة',
+    'sec.httpsWarn': 'هذا الرابط يستخدم HTTP غير المشفّر، وأي شيء يُرسل عبره يمكن قراءته أو تغييره في الطريق.',
+    'sec.dnsFallbackNote': 'لم تُجب Cloudflare، لذا لم تُفحص قائمة الحجب. تمت قراءة سجل النطاق فقط كما هو موضح.',
+    'sec.limitsTitle': 'ما لا يستطيع هذا الفحص إخبارك به',
+    'sec.limitsBody': 'قائمة الحجب تغطي النطاقات المعروفة بالخبث فقط. نطاق تصيّد جديد تمامًا، أو صفحة سيئة على موقع شرعي مخترق، قد لا يكون مدرجًا بعد. النتيجة النظيفة تعني "لا شيء معروف ضد هذا النطاق"، وليست أبدًا "آمن". اقرأ شريط العنوان بنفسك قبل كتابة أي شيء.',
+    'sec.registrarLine': 'المسجّل',
+    'sec.registeredOn': 'تاريخ التسجيل',
+    'dev.whyBattery': 'واجهة حالة البطارية متاحة في متصفحات Chromium فقط (Chrome وEdge وOpera)، وعبر HTTPS فقط. Firefox وSafari لا يدعمانها.',
+    'dev.whyMemory': 'واجهة navigator.deviceMemory موجودة في متصفحات Chromium فقط، وتُعطي تقديرًا مقرّبًا لا حجم الذاكرة الحقيقي.',
+    'dev.whyNetwork': 'واجهة معلومات الشبكة متاحة في Chromium على أندرويد وChrome OS فقط. Firefox وSafari لا تبلّغ عن نوع الاتصال أو سرعته.',
+    'dev.whyGpu': 'اسم معالج الرسومات يأتي من WebGL. المتصفحات التي تحجب WEBGL_debug_renderer_info، أو الأجهزة بلا WebGL، لا تُرجع شيئًا هنا.',
+    'set.appVersion': 'إصدار التطبيق',
+    'set.checkUpdates': 'تحقق من التحديثات',
+    'set.updateNone': 'هذا هو أحدث إصدار.',
+    'set.updateFound': 'نسخة جديدة تُنزّل في الخلفية. أعد التحميل لاستخدامها.',
+    'msg.newVersion': 'نسخة جديدة من هامـو كنترول جاهزة. أعد التحميل للتحديث.'
   };
 
   const DICTS = { en: EN, ar: AR };
