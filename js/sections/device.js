@@ -65,6 +65,20 @@
     ]);
   }
 
+  /* Plain reasons for readings this browser does not expose, so an empty
+     field never looks like a fault in the app. */
+  function degradeNotes(mem, gpu, conn) {
+    const notes = [];
+    if (!mem) notes.push(t('dev.whyMemory'));
+    if (!gpu) notes.push(t('dev.whyGpu'));
+    if (!(conn && typeof conn.downlink === 'number')) notes.push(t('dev.whyNetwork'));
+    if (!('getBattery' in navigator)) notes.push(t('dev.whyBattery'));
+    if (!notes.length) {
+      return '<div class="alert ok">' + ui.icon('check') + '<div class="small">' + ui.esc(t('common.available')) + '</div></div>';
+    }
+    return notes.map((n) => '<div class="tiny faint">' + ui.icon('info') + ' ' + ui.esc(n) + '</div>').join('');
+  }
+
   function render(root) {
     const d = ui.detect;
     const s = window.screen;
@@ -82,7 +96,7 @@
             ['dev.browserVersion', mono(d.browser.version)],
             ['dash.engine', ui.esc(d.browser.engine)],
             ['dev.os', ui.esc(d.os)],
-            ['dev.platform', mono(navigator.platform || null)],
+            ['dev.platform', mono(ui.detect.platform || null)],
             ['dev.language', mono(navigator.language + (navigator.languages ? ' (' + navigator.languages.join(', ') + ')' : ''))],
             ['dev.timezone', mono(Intl.DateTimeFormat().resolvedOptions().timeZone)],
             ['dev.ua', mono(d.ua)]
@@ -106,7 +120,7 @@
               ? '<span class="badge ' + (conn.saveData ? 'warn' : 'ok') + '">' + ui.esc(conn.saveData ? t('dev.saveDataOn') : t('dev.saveDataOff')) + '</span>'
               : val(null)]
           ]) +
-          '<div class="alert" style="margin-top:12px">' + ui.icon('info') + '<div>' + ui.esc(t('common.local')) + '</div></div>' +
+          '<div class="col" style="margin-top:12px;gap:6px">' + degradeNotes(mem, gpu, conn) + '</div>' +
         '</div>' +
         '<div class="card c6 reveal"><div class="card-head"><h2>' + ui.icon('download') + ui.esc(t('dev.pwaCard')) + '</h2></div>' + pwaRows() + '</div>' +
         '<div class="card c12 reveal"><div class="card-head"><h2>' + ui.icon('zap') + ui.esc(t('dev.techCard')) + '</h2></div>' + supportRows() + '</div>' +
