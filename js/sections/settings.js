@@ -7,7 +7,7 @@
   'use strict';
   const ui = HC.ui;
   const t = HC.t;
-  const VERSION = '1.0.0';
+  const VERSION = HC.VERSION;
 
   function render(root) {
     const s = HC.store.settings;
@@ -72,10 +72,11 @@
             '<button class="btn sm" id="exportBtn">' + ui.icon('download') + ui.esc(t('set.export')) + '</button>' +
             '<button class="btn sm" id="importBtn">' + ui.icon('upload') + ui.esc(t('set.import')) + '</button>' +
             '<input type="file" id="importFile" accept="application/json,.json" class="hidden">' +
+            '<button class="btn sm ghost" id="updateBtn">' + ui.icon('refresh') + ui.esc(t('set.checkUpdates')) + '</button>' +
           '</div>' +
           '<div class="kv" style="margin-top:14px">' +
             '<dt>' + ui.esc(t('set.storageUse')) + '</dt><dd class="mono" id="storageUse">—</dd>' +
-            '<dt>' + ui.esc(t('set.version')) + '</dt><dd class="mono">' + VERSION + '</dd>' +
+            '<dt>' + ui.esc(t('set.appVersion')) + '</dt><dd class="mono">' + VERSION + '</dd>' +
           '</div>' +
         '</div>' +
 
@@ -185,6 +186,26 @@
       location.hash = '#/dashboard';
       HC.app.rerender();
     });
+
+    const updateBtn = root.querySelector('#updateBtn');
+    if (updateBtn) {
+      updateBtn.addEventListener('click', async () => {
+        if (!('serviceWorker' in navigator)) { ui.toast(t('common.notSupported'), 'warn'); return; }
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (!reg) { ui.toast(t('common.notSupported'), 'warn'); return; }
+          await reg.update();
+          if (reg.waiting) {
+            ui.toast(t('set.updateFound'), 'info');
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            ui.toast(t('set.updateNone'), 'ok');
+          }
+        } catch (err) {
+          ui.toast(t('common.error') + ': ' + err.message, 'bad');
+        }
+      });
+    }
 
     HC.db.usage().then((est) => {
       const el = document.getElementById('storageUse');
