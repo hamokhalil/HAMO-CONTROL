@@ -5,7 +5,7 @@
    ========================================================================== */
 /* Bump this on every release: the new worker precaches into a new cache and
    the activate step deletes the old one, so returning users get the new build. */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.2.1';
 const CACHE = 'hamo-control-' + VERSION;
 const CORE = [
   './',
