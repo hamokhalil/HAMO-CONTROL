@@ -353,7 +353,7 @@
               '<button class="btn sm" id="hashCopy">' + ui.icon('copy') + ui.esc(t('common.copy')) + '</button>' +
               '<span id="hashMsg" class="small dim"></span>' +
             '</div>' +
-            '<p class="tiny faint" style="margin-top:12px">Computed with the browser Web Crypto API (crypto.subtle.digest). MD5 is not offered because Web Crypto does not implement it.</p>' +
+            '<p class="tiny faint" style="margin-top:12px">' + ui.esc(t('tools.hashNote')) + '</p>' +
           '</div>' +
         '</div>';
 
