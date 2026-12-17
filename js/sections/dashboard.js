@@ -143,7 +143,7 @@
 
   function render(root) {
     const now = new Date();
-    const locale = HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB';
+    const locale = HC.fmtLocale();
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     const html =
       '<div class="page-head">' +
@@ -163,7 +163,7 @@
         '<div class="card hoverable c4 reveal">' + '<div class="card-head"><h2>' + ui.icon('battery') + ui.esc(t('dash.battery')) + '</h2></div>' + batteryBody() + '</div>' +
         '<div class="card hoverable c3 reveal">' + '<div class="card-head"><h3>' + ui.icon('globe') + ui.esc(t('dash.browser')) + '</h3></div>' + browserBody() + '</div>' +
         '<div class="card hoverable c3 reveal">' + '<div class="card-head"><h3>' + ui.icon('cpu') + ui.esc(t('dash.os')) + '</h3></div>' +
-          '<dl class="kv"><dt>' + ui.esc(t('dash.os')) + '</dt><dd>' + ui.esc(ui.detect.os) + '</dd><dt>' + ui.esc(t('dash.browser')) + '</dt><dd>' + ui.esc(ui.detect.isMobile ? 'Mobile' : 'Desktop') + '</dd></dl></div>' +
+          '<dl class="kv"><dt>' + ui.esc(t('dash.os')) + '</dt><dd>' + ui.esc(ui.detect.os) + '</dd><dt>' + ui.esc(t('dash.browser')) + '</dt><dd>' + ui.esc(ui.detect.isMobile ? t('common.deviceMobile') : t('common.deviceDesktop')) + '</dd></dl></div>' +
         '<div class="card hoverable c3 reveal">' + '<div class="card-head"><h3>' + ui.icon('monitor') + ui.esc(t('dash.screen')) + '</h3></div>' + screenBody() + '</div>' +
         '<div class="card hoverable c3 reveal">' + '<div class="card-head"><h3>' + ui.icon('database') + ui.esc(t('dash.storage')) + '</h3></div>' + storageBody() + '</div>' +
         '<div class="card c5 reveal">' + '<div class="card-head"><h2>' + ui.icon('chart') + ui.esc(t('dash.usage')) + '</h2></div>' + usageBody() + '</div>' +
