@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" data-motion="on" data-fontsize="md">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HAMO CONTROL</title>
+  <meta name="description" content="HAMO CONTROL — a smart device and digital command center built with HTML, CSS and JavaScript. Live device readings, network tests, file manager, advanced tools, performance and security centres.">
+  <meta name="theme-color" content="#05070a">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HAMO CONTROL">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <!-- Loading screen ------------------------------------------------------ -->
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-logo" id="bootLogo"></div>
+      <h1 class="boot-title">HAMO CONTROL</h1>
+      <div class="boot-sub">Digital Command Center</div>
+      <div class="boot-bar"><span></span></div>
+      <div class="boot-status">starting</div>
+    </div>
+  </div>
+
+  <!-- Application shell --------------------------------------------------- -->
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark"></div>
+        <div class="brand-text">
+          <div class="brand-name" id="brandName">HAMO CONTROL</div>
+          <div class="brand-tag" id="brandTag">Smart Device &amp; Digital Command Center</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot">
+        <span class="side-dot" id="sideDot"></span>
+        <span class="side-foot-text">Local build · v1.0.0</span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="navToggle" title="Toggle navigation" aria-label="Toggle navigation"></button>
+        <div class="topbar-title">
+          <strong id="pageTitle">Dashboard</strong>
+          <span data-i18n="app.name">HAMO CONTROL</span>
+        </div>
+        <div class="clock-box">
+          <span class="chip" id="connChip"><span class="dot"></span></span>
+          <button class="icon-btn hidden" id="installBtn" title="Install app" aria-label="Install app"></button>
+          <button class="icon-btn" id="langToggle" title="Switch language" aria-label="Switch language"></button>
+          <button class="icon-btn" id="themeToggle" title="Switch theme" aria-label="Switch theme"></button>
+          <div class="clock">
+            <div class="clock-time" id="clockTime">--:--:--</div>
+            <div class="clock-date" id="clockDate"></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="view" id="view"></main>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
+  <!-- Core scripts (loaded in dependency order, all local, no CDN) -------- -->
+  <script src="./js/i18n.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/sections/dashboard.js"></script>
+  <script src="./js/sections/internet.js"></script>
+  <script src="./js/sections/device.js"></script>
+  <script src="./js/sections/files.js"></script>
+  <script src="./js/sections/tools.js"></script>
+  <script src="./js/tools/create.js"></script>
+  <script src="./js/tools/convert.js"></script>
+  <script src="./js/tools/time.js"></script>
+  <script src="./js/sections/performance.js"></script>
+  <script src="./js/sections/security.js"></script>
+  <script src="./js/sections/settings.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
