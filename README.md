@@ -139,6 +139,8 @@ The worker cache is versioned (`hamo-control-v<version>`). Each release bumps th
 
 ## 11. Version
 
+1.2.1 — Arabic copy review: fixed malformed words, broken verb forms and mixed prefixes across the Egyptian strings (including the storage/privacy line, the resolver failure wording and the HTTPS secure-context labels).
+
 1.2.0 — full Egyptian Arabic interface as the default language with the English version kept, RTL layout verified at phone and desktop widths, Latin digits for numbers and clock times, and every hard-coded English string moved into the translation files.
 
 1.1.3 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
