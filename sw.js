@@ -3,7 +3,9 @@
    Service worker scoped to this project's directory only. Cache names are
    prefixed so nothing here can touch another site that shares the origin.
    ========================================================================== */
-const VERSION = 'v1.0.0';
+/* Bump this on every release: the new worker precaches into a new cache and
+   the activate step deletes the old one, so returning users get the new build. */
+const VERSION = 'v1.1.0';
 const CACHE = 'hamo-control-' + VERSION;
 const CORE = [
   './',
@@ -72,16 +74,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  /* Stale-while-revalidate: answer from the cache immediately, then refresh it
+     in the background so the next load has the current file even when the
+     worker version itself has not changed. waitUntil is called synchronously,
+     as the spec requires. */
+  const refresh = fetch(request).then((response) => {
+    if (response && response.status === 200 && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+    }
+    return response;
+  });
+  event.waitUntil(refresh.catch(() => {}));
   event.respondWith(
-    caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request).then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-        }
-        return response;
-      });
-    })
+    caches.match(request).then((hit) => hit || refresh)
   );
+});
+
+/* The page can ask a waiting worker to take over once the user agrees. */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
