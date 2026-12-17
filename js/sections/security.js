@@ -507,7 +507,7 @@
          registrar inside the wrong branch of a ternary, so the name only
          appeared when the registration date was missing. */
       const detail = [];
-      if (r.registered) detail.push(t('sec.registeredOn') + ': ' + new Date(r.registered).toLocaleDateString());
+      if (r.registered) detail.push(t('sec.registeredOn') + ': ' + new Date(r.registered).toLocaleDateString(HC.fmtLocale()));
       else detail.push(t('sec.domainUnknown'));
       if (r.registrar) detail.push(t('sec.registrarLine') + ': ' + r.registrar);
 
