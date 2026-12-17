@@ -472,9 +472,11 @@ table.data td.num, table.data th.num { text-align: end; font-family: var(--mono)
   }
   .clock-date { display: none; }
   .topbar-title span { display: none; }
-  #connChip { padding: 7px; border-color: transparent; background: transparent; }
-  #connChip .hide-sm { display: none; }
-  .clock-box { gap: 8px; }
+  #connChip { display: none; }
+  .clock-box { gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; flex: 0 0 36px; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .topbar-title strong { font-size: 0.92rem; }
 }
 @media (max-width: 700px) {
   .c3, .c4, .c5, .c6, .c7, .c8, .c9 { grid-column: span 12; }
