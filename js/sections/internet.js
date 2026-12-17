@@ -356,7 +356,7 @@
       '<th class="num">' + ui.esc(t('net.download')) + '</th><th class="num">' + ui.esc(t('net.upload')) + '</th>' +
       '<th class="num">' + ui.esc(t('net.ping')) + '</th><th class="num">' + ui.esc(t('net.jitter')) + '</th></tr></thead><tbody>' +
       rows.slice(0, 30).map((r) => {
-        const time = new Date(r.at).toLocaleString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const time = new Date(r.at).toLocaleString(HC.fmtLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         let detail = '';
         if (r.kind === 'speed') {
           detail = '<td class="num">' + (r.download != null ? r.download + ' Mbps' : '—') + '</td>' +
