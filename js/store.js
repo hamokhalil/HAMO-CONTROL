@@ -11,7 +11,7 @@
   const LS_PERF = 'hamo-control.perf.v1';
 
   const DEFAULTS = {
-    lang: 'en',
+    lang: 'ar',
     theme: 'dark',
     accent: 'sky',
     fontSize: 'md',
@@ -142,7 +142,7 @@
         const d = new Date();
         d.setDate(d.getDate() - i);
         const key = localDayKey(d);
-        out.push({ key: key, label: d.toLocaleDateString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short' }), value: s.days[key] || 0 });
+        out.push({ key: key, label: d.toLocaleDateString(HC.fmtLocale(), { weekday: 'short' }), value: s.days[key] || 0 });
       }
       return out;
     },
