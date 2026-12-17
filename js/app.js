@@ -230,11 +230,47 @@
     }
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
+        /* updateViaCache 'none' keeps the worker script itself out of the HTTP
+           cache, so a new sw.js is actually seen on the next visit. */
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          HC.app.registration = reg;
+          reg.update().catch(() => {});
+          /* Ask again every hour while the tab stays open. */
+          setInterval(() => { reg.update().catch(() => {}); }, 60 * 60 * 1000);
+          reg.addEventListener('updatefound', () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner();
+              }
+            });
+          });
+        }).catch((err) => {
           console.warn('Service worker registration failed:', err.message);
         });
       });
     }
+  }
+
+  /* A new build is installed and waiting. Offer the reload instead of forcing
+     it, so nothing the user is in the middle of is lost without a word. */
+  function showUpdateBanner() {
+    if (document.getElementById('updateBanner')) return;
+    const banner = ui.el('div', {
+      id: 'updateBanner',
+      style: 'position:fixed;inset-inline:12px;inset-block-end:12px;z-index:130;display:flex;gap:10px;' +
+        'align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;' +
+        'background:var(--panel-solid);border:1px solid var(--border-strong);box-shadow:var(--shadow);font-size:.86rem'
+    }, '<span>' + ui.esc(t('msg.newVersion')) + '</span>');
+    const btn = ui.el('button', { class: 'btn primary sm', text: t('common.refresh') });
+    btn.addEventListener('click', async () => {
+      const reg = HC.app.registration || await navigator.serviceWorker.getRegistration();
+      if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(() => location.reload(), 250);
+    });
+    banner.appendChild(btn);
+    document.body.appendChild(banner);
   }
 
   /* ------------------------------- Boot ----------------------------------- */
@@ -264,6 +300,8 @@
     HC.i18n.apply(document);
     document.getElementById('brandName').textContent = t('app.name');
     document.getElementById('brandTag').textContent = t('app.tagline');
+    const footText = document.querySelector('.side-foot-text');
+    if (footText) footText.textContent = 'v' + HC.VERSION;
 
     HC.store.countVisit();
 
