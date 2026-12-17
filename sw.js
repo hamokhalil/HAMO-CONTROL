@@ -5,7 +5,7 @@
    ========================================================================== */
 /* Bump this on every release: the new worker precaches into a new cache and
    the activate step deletes the old one, so returning users get the new build. */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const CACHE = 'hamo-control-' + VERSION;
 const CORE = [
   './',
@@ -40,10 +40,25 @@ const CORE = [
   './icons/icon-maskable-512.png'
 ];
 
+/* GitHub Pages serves HTML and assets with a 10 minute HTTP cache, so the
+   precache must bypass it: otherwise a new worker can install itself full of
+   the previous build. Every core file is fetched with cache: 'reload'. */
+function precache() {
+  return caches.open(CACHE).then((cache) => Promise.all(
+    CORE.map((url) => fetch(new Request(url, { cache: 'reload' })).then((response) => {
+      if (!response || (response.status !== 200 && response.type !== 'opaque')) {
+        throw new Error('Failed to precache ' + url + ' (' + (response && response.status) + ')');
+      }
+      return cache.put(url, response);
+    }).catch((err) => {
+      /* A single missing file must not abort the whole install. */
+      console.warn('[sw] ' + err.message);
+    }))
+  ));
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -65,7 +80,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).then((response) => {
+      fetch(new Request(request, { cache: 'reload' })).then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
         return response;
@@ -78,7 +93,7 @@ self.addEventListener('fetch', (event) => {
      in the background so the next load has the current file even when the
      worker version itself has not changed. waitUntil is called synchronously,
      as the spec requires. */
-  const refresh = fetch(request).then((response) => {
+  const refresh = fetch(new Request(request, { cache: 'reload' })).then((response) => {
     if (response && response.status === 200 && response.type === 'basic') {
       const copy = response.clone();
       caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
