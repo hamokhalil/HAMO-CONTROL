@@ -120,7 +120,7 @@
             '<div class="field" style="margin-top:10px"><label>' + ui.esc(t('tools.barcodeValue')) + '</label>' +
               '<input type="text" id="bcValue" value="HAMO-CONTROL-2026"></div>' +
             '<div id="bcMsg" class="small dim" style="margin-top:10px"></div>' +
-            '<p class="tiny faint">CODE128 accepts any ASCII text. EAN13 needs 12 or 13 digits, UPC 11 or 12, EAN8 7 or 8, ITF14 13 or 14, pharmacode 3 to 131070.</p>' +
+            '<p class="tiny faint">' + ui.esc(t('tools.barcodeHint')) + '</p>' +
           '</div>' +
           '<div class="card c6" style="display:flex;flex-direction:column;align-items:center;gap:12px">' +
             '<div id="bcOut" style="width:100%;display:grid;place-items:center;background:#fff;border-radius:12px;padding:10px;min-height:120px">' +
