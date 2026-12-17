@@ -7,7 +7,7 @@
 
   /* Shared registries created here because this file loads first. */
   HC.sections = HC.sections || {};
-  HC.VERSION = '1.1.2';
+  HC.VERSION = '1.1.3';
 
   /* ---------------------------- Icons (stroke, 24x24) --------------------- */
   const P = {
