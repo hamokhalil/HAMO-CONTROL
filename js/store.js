@@ -29,6 +29,16 @@
     rose: { main: '#fb7185', alt: '#f43f5e', label: 'Rose' }
   };
 
+  /* Day buckets must follow the device clock, not UTC: with toISOString() a
+     session at 00:30 in Cairo (UTC+2) was filed under the previous day. */
+  function localDayKey(date) {
+    const d = date || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
   function safeParse(raw, fallback) {
     if (!raw) return fallback;
     try {
@@ -102,7 +112,7 @@
     /* ------------------------- statistics -------------------------------- */
     get stats() {
       const raw = safeParse(localStorage.getItem(LS_STATS), null);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDayKey();
       const base = raw && typeof raw === 'object' ? raw : { visits: 0, toolOpens: 0, testsRun: 0, days: {}, firstSeen: Date.now() };
       base.days = base.days || {};
       base.days[today] = base.days[today] || 0;
@@ -120,7 +130,7 @@
     countVisit() {
       if (!settings.countStats) return;
       const s = store.stats;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDayKey();
       s.visits = (s.visits || 0) + 1;
       s.days[today] = (s.days[today] || 0) + 1;
       store.stats = s;
@@ -131,11 +141,12 @@
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const key = d.toISOString().slice(0, 10);
+        const key = localDayKey(d);
         out.push({ key: key, label: d.toLocaleDateString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short' }), value: s.days[key] || 0 });
       }
       return out;
     },
+    localDayKey: localDayKey,
     clearStats() {
       const s = store.stats;
       s.visits = 0; s.toolOpens = 0; s.testsRun = 0; s.days = {};
