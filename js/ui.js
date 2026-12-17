@@ -7,6 +7,7 @@
 
   /* Shared registries created here because this file loads first. */
   HC.sections = HC.sections || {};
+  HC.VERSION = '1.1.0';
 
   /* ---------------------------- Icons (stroke, 24x24) --------------------- */
   const P = {
@@ -280,7 +281,30 @@
     else if (/CrOS/.test(ua)) os = 'ChromeOS';
     else if (/Linux/.test(ua)) os = 'Linux';
 
-    return { browser: browser, os: os, ua: ua, isMobile: /Mobi|Android|iPhone|iPad/.test(ua) };
+    /* Chromium exposes structured client hints, which are more accurate than
+       parsing the user agent and are not frozen the way the UA string is. */
+    const uaData = navigator.userAgentData || null;
+    if (uaData) {
+      if (Array.isArray(uaData.brands)) {
+        const exact = uaData.brands.find((b) => b.brand === browser.name);
+        if (exact && exact.version) browser.version = exact.version;
+      }
+      if (uaData.platform) {
+        if (uaData.platform === 'Android') os = 'Android' + (uaData.platformVersion ? ' ' + String(uaData.platformVersion).split('.')[0] : '');
+        else if (uaData.platform === 'Windows') os = 'Windows';
+        else if (uaData.platform === 'macOS') os = 'macOS';
+        else if (uaData.platform === 'Chrome OS' || uaData.platform === 'Chromium OS') os = 'ChromeOS';
+        else if (uaData.platform === 'Linux') os = 'Linux';
+      }
+    }
+    /* navigator.platform is deprecated but still the only synchronous source
+       outside Chromium, so it is kept as a fallback. */
+    const platform = (uaData && uaData.platform) || navigator.platform || '—';
+
+    return {
+      browser: browser, os: os, ua: ua, platform: platform,
+      isMobile: /Mobi|Android|iPhone|iPad/.test(ua) || (uaData && uaData.mobile === true)
+    };
   })();
 
   const support = (function () {
