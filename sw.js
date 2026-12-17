@@ -5,7 +5,7 @@
    ========================================================================== */
 /* Bump this on every release: the new worker precaches into a new cache and
    the activate step deletes the old one, so returning users get the new build. */
-const VERSION = 'v1.1.3';
+const VERSION = 'v1.2.0';
 const CACHE = 'hamo-control-' + VERSION;
 const CORE = [
   './',
@@ -13,6 +13,7 @@ const CORE = [
   './manifest.webmanifest',
   './css/base.css',
   './css/app.css',
+  './js/i18n.ar.js',
   './js/i18n.js',
   './js/ui.js',
   './js/store.js',
