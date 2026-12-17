@@ -57,7 +57,8 @@
 
   function batteryBody() {
     if (!('getBattery' in navigator)) {
-      return '<div class="alert">' + ui.icon('info') + '<div>' + ui.esc(t('common.notSupported')) + '</div></div>';
+      return '<div class="alert">' + ui.icon('info') + '<div><div>' + ui.esc(t('common.notSupported')) + '</div>' +
+        '<div class="tiny faint" style="margin-top:4px">' + ui.esc(t('dev.whyBattery')) + '</div></div></div>';
     }
     return '<div id="batteryBox"><div class="row"><span class="spinner"></span><span class="dim small">' + ui.esc(t('common.loading')) + '</span></div></div>';
   }
