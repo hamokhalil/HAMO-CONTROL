@@ -135,4 +135,4 @@ The worker cache is versioned (`hamo-control-v<version>`). Each release bumps th
 
 ## 10. Version
 
-1.1.0 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
+1.1.1 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
