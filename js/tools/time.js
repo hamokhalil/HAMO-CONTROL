@@ -147,7 +147,7 @@
           '<div class="card c7">' +
             '<div class="row between" style="margin-bottom:10px">' +
               '<span class="small dim">' + ui.esc(t('tools.calcDesc')) + '</span>' +
-              '<div class="segmented" id="calcMode"><button data-deg="1" class="active">DEG</button><button data-deg="0">RAD</button></div>' +
+              '<div class="segmented" id="calcMode"><button data-deg="1" class="active">' + ui.esc(t('tools.deg')) + '</button><button data-deg="0">' + ui.esc(t('tools.rad')) + '</button></div>' +
             '</div>' +
             '<input type="text" id="calcDisplay" class="calc-display" inputmode="text" autocomplete="off" spellcheck="false" style="width:100%;margin-bottom:12px">' +
             '<div class="calc-keys" id="calcKeys">' +
@@ -347,12 +347,12 @@
               '<div class="field grow"><label>' + ui.esc(t('tools.timerSeconds')) + '</label><input type="number" id="tmSec" value="0" min="0" max="59"></div>' +
             '</div>' +
             '<div class="row" style="margin-top:12px">' +
-              '<button class="btn sm ghost" data-preset="60">1 min</button>' +
-              '<button class="btn sm ghost" data-preset="300">5 min</button>' +
-              '<button class="btn sm ghost" data-preset="600">10 min</button>' +
-              '<button class="btn sm ghost" data-preset="1500">25 min</button>' +
+              '<button class="btn sm ghost" data-preset="60">' + ui.esc(t('tools.preset1')) + '</button>' +
+              '<button class="btn sm ghost" data-preset="300">' + ui.esc(t('tools.preset5')) + '</button>' +
+              '<button class="btn sm ghost" data-preset="600">' + ui.esc(t('tools.preset10')) + '</button>' +
+              '<button class="btn sm ghost" data-preset="1500">' + ui.esc(t('tools.preset25')) + '</button>' +
             '</div>' +
-            '<p class="tiny faint" style="margin-top:14px">When the timer reaches zero this page plays a short tone, vibrates if the device allows it, and sends a notification if you allowed notifications in Settings.</p>' +
+            '<p class="tiny faint" style="margin-top:14px">' + ui.esc(t('tools.timerNote')) + '</p>' +
           '</div>' +
         '</div>';
 
@@ -506,7 +506,7 @@
         const box = host.querySelector('#wcList');
         if (!box) return;
         const now = new Date();
-        const locale = HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB';
+        const locale = HC.fmtLocale();
         box.innerHTML = zones.map((z) => {
           let time = '—';
           let day = '';
@@ -559,7 +559,7 @@
             '<button class="btn primary sm" id="noteNew">' + ui.icon('plus') + ui.esc(t('tools.noteNew')) + '</button>' +
           '</div>' +
           '<div id="noteList"></div>' +
-          '<p class="tiny faint" style="margin-top:14px">Notes are stored in this browser on this device (IndexedDB). They are not encrypted, and clearing site data will delete them.</p>' +
+          '<p class="tiny faint" style="margin-top:14px">' + ui.esc(t('tools.notesNote')) + '</p>' +
         '</div>';
 
       const listBox = host.querySelector('#noteList');
@@ -592,7 +592,7 @@
             '<div class="row between"><span class="note-title">' + ui.esc(n.title || '—') + '</span>' +
               '<button class="btn xs ghost" data-pin="' + ui.esc(n.id) + '">' + ui.icon('star') + '</button></div>' +
             '<div class="note-body">' + ui.esc(n.body || '') + '</div>' +
-            '<div class="row between"><span class="note-meta">' + new Date(n.updatedAt).toLocaleString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</span>' +
+            '<div class="row between"><span class="note-meta">' + new Date(n.updatedAt).toLocaleString(HC.fmtLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</span>' +
               '<span class="row tight">' +
                 '<button class="btn xs ghost" data-edit="' + ui.esc(n.id) + '">' + ui.icon('code') + '</button>' +
                 '<button class="btn xs ghost" data-del="' + ui.esc(n.id) + '">' + ui.icon('trash') + '</button>' +
