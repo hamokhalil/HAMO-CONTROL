@@ -129,6 +129,10 @@ Third-party libraries are stored locally in `vendor/`, not loaded from a CDN, so
 
 Everything else is written for this project. Icons are hand-written SVG paths.
 
-## 9. Version
+## 9. Updates and the service worker
 
-1.0.0
+The worker cache is versioned (`hamo-control-v<version>`). Each release bumps the constant in `sw.js`, so a returning visitor gets a new cache and the previous one is deleted during activation. `index.html` is fetched network-first, assets are stale-while-revalidate, and the worker script itself is registered with `updateViaCache: 'none'` so a new `sw.js` is seen on the next visit. When a new worker finishes installing while an old one is still in control, the page shows a "reload to update" bar; the Settings page has a **Check for updates** button that asks the browser directly.
+
+## 10. Version
+
+1.1.0 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
