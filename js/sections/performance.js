@@ -128,7 +128,7 @@
       '<div class="grid">' +
         '<div class="card c3 reveal"><div class="stat-label">' + ui.icon('activity') + ui.esc(t('perf.score')) + '</div><div class="stat-value" id="pScore">—</div><div class="stat-hint" id="pScoreHint">0–100</div></div>' +
         '<div class="card c3 reveal"><div class="stat-label">' + ui.icon('code') + ui.esc(t('perf.jsTest')) + '</div><div class="stat-value" id="pJs">—</div><div class="stat-hint" id="pJsHint"></div></div>' +
-        '<div class="card c3 reveal"><div class="stat-label">' + ui.icon('monitor') + ui.esc(t('perf.renderTest')) + '</div><div class="stat-value" id="pRender">—</div><div class="stat-hint">2,500 nodes</div></div>' +
+        '<div class="card c3 reveal"><div class="stat-label">' + ui.icon('monitor') + ui.esc(t('perf.renderTest')) + '</div><div class="stat-value" id="pRender">—</div><div class="stat-hint">' + ui.esc(t('perf.nodesHint')) + '</div></div>' +
         '<div class="card c3 reveal"><div class="stat-label">' + ui.icon('zap') + ui.esc(t('perf.animTest')) + '</div><div class="stat-value" id="pAnim">—</div><div class="stat-hint" id="pAnimHint"></div></div>' +
         '<div class="card c6 reveal"><div class="card-head"><h2>' + ui.icon('clock') + ui.esc(t('perf.interactionTest')) + '</h2></div>' +
           '<div class="card-sub">' + ui.esc(t('perf.interactionTestSub')) + '</div>' +
@@ -220,7 +220,7 @@
     const recent = runs.slice(0, 8).reverse();
     HC.charts.bars(box, {
       values: recent.map((r) => r.score.overall),
-      labels: recent.map((r) => new Date(r.at).toLocaleTimeString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' })),
+      labels: recent.map((r) => new Date(r.at).toLocaleTimeString(HC.fmtLocale(), { hour: '2-digit', minute: '2-digit' })),
       height: 160,
       unit: t('perf.score')
     });
@@ -233,7 +233,7 @@
         const dir = diff >= 0 ? t('perf.faster') : t('perf.slower');
         cmp.innerHTML = '<span class="badge ' + (diff >= 0 ? 'ok' : 'warn') + '">' + (diff >= 0 ? '+' : '') + diff + ' ' + t('perf.score') + '</span> ' +
           '<span>' + ui.esc(dir) + ' ' + ui.esc(t('perf.compare')) + '</span>' +
-          '<div class="tiny faint" style="margin-top:6px">' + ui.esc(new Date(prev.at).toLocaleString()) + ' → ' + ui.esc(new Date(last.at).toLocaleString()) + '</div>';
+          '<div class="tiny faint" style="margin-top:6px">' + ui.esc(new Date(prev.at).toLocaleString(HC.fmtLocale())) + ' → ' + ui.esc(new Date(last.at).toLocaleString(HC.fmtLocale())) + '</div>';
       }
     }
   }
@@ -268,25 +268,26 @@
     const runs = HC.store.perfRuns;
     const nav = navTiming();
     const res = resourceRows();
-    const rows = runs.map((r) => '<tr><td>' + new Date(r.at).toLocaleString() + '</td>' +
+    const rows = runs.map((r) => '<tr><td>' + new Date(r.at).toLocaleString(HC.fmtLocale()) + '</td>' +
       '<td>' + r.score.overall + '</td><td>' + r.js.ms + ' ms</td><td>' + r.js.opsPerSec + '</td>' +
       '<td>' + r.render.ms + ' ms</td><td>' + r.anim.fps + '</td><td>' + r.interaction.ms + ' ms</td></tr>').join('');
     const resRows = res.map((r) => '<tr><td>' + ui.esc(r.name) + '</td><td>' + ui.esc(r.type) + '</td><td>' + r.duration.toFixed(1) + ' ms</td><td>' + ui.fmtBytes(r.size) + '</td></tr>').join('');
-    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>HAMO CONTROL performance report</title>' +
+    const L = HC.i18n.lang;
+    const html = '<!DOCTYPE html><html lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + ui.esc(t('perf.reportTitle')) + '</title>' +
       '<style>body{font-family:system-ui,sans-serif;background:#0b0f16;color:#e8eef7;padding:28px;line-height:1.5}' +
       'h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.86rem}' +
       'th,td{border-bottom:1px solid #22303f;padding:7px 9px;text-align:start}th{color:#8fa2b8}' +
       'code{background:#141c26;padding:1px 5px;border-radius:4px}</style></head><body>' +
-      '<h1>HAMO CONTROL — performance report</h1>' +
-      '<p>Generated ' + new Date().toISOString() + '</p>' +
-      '<p>Browser: <code>' + ui.esc(ui.detect.browser.name + ' ' + ui.detect.browser.version) + '</code> · ' +
-      'OS: <code>' + ui.esc(ui.detect.os) + '</code> · Cores: <code>' + (navigator.hardwareConcurrency || 'n/a') + '</code></p>' +
-      (nav ? '<p>Navigation: TTFB ' + nav.ttfb.toFixed(1) + ' ms · DOM ready ' + nav.domReady.toFixed(1) + ' ms · Load ' + nav.load.toFixed(1) + ' ms</p>' : '') +
-      '<h2>Recorded runs</h2>' +
-      (runs.length ? '<table><thead><tr><th>When</th><th>Score</th><th>JS</th><th>ops/s</th><th>Render</th><th>FPS</th><th>UI delay</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No runs recorded.</p>') +
-      '<h2>Resources loaded</h2>' +
-      (res.length ? '<table><thead><tr><th>Name</th><th>Type</th><th>Duration</th><th>Transfer</th></tr></thead><tbody>' + resRows + '</tbody></table>' : '<p>No resource entries.</p>') +
-      '<p style="color:#8fa2b8;font-size:.8rem">These numbers come from this browser session only. Scores are a relative index of these timings, not a standardised benchmark.</p>' +
+      '<h1>' + ui.esc(t('perf.reportTitle')) + '</h1>' +
+      '<p>' + ui.esc(t('perf.reportGenerated')) + ': ' + new Date().toLocaleString(HC.fmtLocale()) + '</p>' +
+      '<p>' + ui.esc(t('dev.browserName')) + ': <code>' + ui.esc(ui.detect.browser.name + ' ' + ui.detect.browser.version) + '</code> · ' +
+      ui.esc(t('dev.os')) + ': <code>' + ui.esc(ui.detect.os) + '</code> · ' + ui.esc(t('dev.cores')) + ': <code>' + (navigator.hardwareConcurrency || '—') + '</code></p>' +
+      (nav ? '<p>' + ui.esc(t('perf.navTiming')) + ': ' + ui.esc(t('perf.ttfb')) + ' ' + nav.ttfb.toFixed(1) + ' ms · ' + ui.esc(t('perf.domReady')) + ' ' + nav.domReady.toFixed(1) + ' ms · ' + ui.esc(t('perf.loadEvent')) + ' ' + nav.load.toFixed(1) + ' ms</p>' : '') +
+      '<h2>' + ui.esc(t('perf.history')) + '</h2>' +
+      (runs.length ? '<table><thead><tr><th>' + ui.esc(t('perf.reportWhen')) + '</th><th>' + ui.esc(t('perf.score')) + '</th><th>JS</th><th>ops/s</th><th>' + ui.esc(t('perf.renderTest')) + '</th><th>FPS</th><th>' + ui.esc(t('perf.interactionTest')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>' + ui.esc(t('perf.reportNoRuns')) + '</p>') +
+      '<h2>' + ui.esc(t('perf.resources')) + '</h2>' +
+      (res.length ? '<table><thead><tr><th>' + ui.esc(t('common.name')) + '</th><th>' + ui.esc(t('common.type')) + '</th><th>' + ui.esc(t('perf.duration')) + '</th><th>' + ui.esc(t('perf.transferSize')) + '</th></tr></thead><tbody>' + resRows + '</tbody></table>' : '<p>' + ui.esc(t('perf.noResources')) + '</p>') +
+      '<p style="color:#8fa2b8;font-size:.8rem">' + ui.esc(t('perf.reportNote')) + '</p>' +
       '</body></html>';
     ui.download('hamo-control-performance-report.html', html, 'text/html');
   }
