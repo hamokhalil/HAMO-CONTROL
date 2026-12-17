@@ -7,7 +7,7 @@
 
   /* Shared registries created here because this file loads first. */
   HC.sections = HC.sections || {};
-  HC.VERSION = '1.1.3';
+  HC.VERSION = '1.2.0';
 
   /* ---------------------------- Icons (stroke, 24x24) --------------------- */
   const P = {
@@ -110,6 +110,13 @@
   }
 
   /* ---------------------------- Formatters ------------------------------- */
+  /* Numbers and clock times use Latin digits in both languages: Egyptian
+     readers use 0-9, and the monospace font has no Arabic-Indic glyphs, which
+     rendered the clock as dots. */
+  function fmtLocale() {
+    return HC.i18n && HC.i18n.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+  }
+
   function fmtBytes(bytes, digits) {
     if (bytes == null || isNaN(bytes)) return '—';
     const b = Number(bytes);
@@ -121,7 +128,7 @@
   }
   function fmtNum(n, digits) {
     if (n == null || isNaN(n)) return '—';
-    return Number(n).toLocaleString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-US', {
+    return Number(n).toLocaleString(fmtLocale(), {
       maximumFractionDigits: digits == null ? 2 : digits,
       minimumFractionDigits: 0
     });
@@ -136,10 +143,10 @@
     return h + 'h ' + rm + 'm';
   }
   function fmtTimeOfDay(ms) {
-    return new Date(ms).toLocaleTimeString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { hour12: false });
+    return new Date(ms).toLocaleTimeString(fmtLocale(), { hour12: false });
   }
   function fmtDateShort(ms) {
-    return new Date(ms).toLocaleDateString(HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short' });
+    return new Date(ms).toLocaleDateString(fmtLocale(), { day: '2-digit', month: 'short' });
   }
   function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -359,8 +366,9 @@
   HC.ui = {
     icon, esc, el, $, $$, on, fmtBytes, fmtNum, fmtDur, fmtTimeOfDay, fmtDateShort, pad2,
     toast, openModal, confirm: confirmDialog, copyText, download, debounce, sleep,
-    detect, support, conn
+    detect, support, conn, fmtLocale
   };
+  HC.fmtLocale = fmtLocale;
   HC.icon = icon;
   HC.esc = esc;
 })(window.HC = window.HC || {});
