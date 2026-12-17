@@ -333,6 +333,43 @@
     paint();
   }
 
+  /* Every external call in this panel is bounded and its failure is typed, so
+     the UI can say which resolver failed and why instead of spinning forever. */
+  function fetchJsonWithTimeout(url, opts, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } }, ms);
+    const started = performance.now();
+    const done = (payload) => {
+      payload.ms = Math.round(performance.now() - started);
+      return payload;
+    };
+    return fetch(url, Object.assign({ cache: 'no-store', signal: ctrl.signal }, opts || {}))
+      .then((res) => res.text().then((text) => {
+        if (!res.ok) return done({ ok: false, reason: 'http', status: res.status });
+        try {
+          return done({ ok: true, data: JSON.parse(text) });
+        } catch (e) {
+          return done({ ok: false, reason: 'invalid' });
+        }
+      }))
+      .catch((err) => done({
+        ok: false,
+        reason: (err && err.name === 'AbortError') ? 'timeout' : 'network',
+        message: err && err.message
+      }))
+      .finally(() => clearTimeout(timer));
+  }
+
+  function reasonText(attempt, kind) {
+    if (!attempt) return '';
+    if (attempt.reason === 'timeout') return t('sec.dnsTimeout');
+    if (attempt.reason === 'network') return t('sec.dnsNetwork');
+    if (attempt.reason === 'http') return t('sec.dnsHttp') + ' (HTTP ' + attempt.status + ')';
+    /* The two services answer in different formats, so name the right one. */
+    if (attempt.reason === 'invalid') return t(kind === 'rdap' ? 'sec.rdapInvalid' : 'sec.dnsInvalid');
+    return t('common.unknown');
+  }
+
   function wireLinkCheck(root) {
     const urlEl = root.querySelector('#secUrl');
     const consent = root.querySelector('#secConsent');
@@ -371,45 +408,47 @@
       const domain = baseDomain(host);
       btn.disabled = true;
       out.innerHTML = '<div class="row"><span class="spinner"></span><span class="small dim">' + ui.esc(t('common.inProgress')) + '</span></div>';
-      const result = { host: host, dns: null, rdap: null, errors: [], scheme: /^http:/i.test(urlEl.value.trim()) ? 'http' : 'https' };
-
-      /* Only the hostname leaves the browser: never the path or query, which
-         can carry tokens, session ids or personal data. */
-      try {
-        const res = await fetch('https://security.cloudflare-dns.com/dns-query?name=' + encodeURIComponent(host) + '&type=A',
-          { headers: { accept: 'application/dns-json' }, cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const answers = (data.Answer || []).map((a) => a.data);
-        result.dns = {
-          source: 'cloudflare',
-          status: data.Status,
-          answers: answers,
-          blocked: answers.some((a) => a === '0.0.0.0' || a === '::' || a === '::1'),
-          empty: !answers.length
-        };
-      } catch (err) {
-        /* Cloudflare's blocking resolver is the only one that carries a
-           blocklist. If it will not answer, fall back to Google Public DNS for
-           resolution only, and say plainly that no blocklist was checked. */
-        try {
-          const res2 = await fetch('https://dns.google/resolve?name=' + encodeURIComponent(host) + '&type=A', { cache: 'no-store' });
-          if (!res2.ok) throw new Error('HTTP ' + res2.status);
-          const d2 = await res2.json();
-          const answers = (d2.Answer || []).filter((a) => a.type === 1).map((a) => a.data);
-          result.dns = { source: 'google', answers: answers, blocked: null, empty: !answers.length };
-        } catch (err2) {
-          result.errors.push('DNS: ' + err.message + ' / ' + err2.message);
-        }
-      }
+      const result = { host: host, dns: null, rdap: null, errors: [], attempts: [], scheme: /^http:/i.test(urlEl.value.trim()) ? 'http' : 'https' };
 
       try {
-        const res = await fetch('https://rdap.org/domain/' + encodeURIComponent(domain), { cache: 'no-store' });
-        if (res.status === 404) {
-          result.rdap = { registered: null, registrar: null, notFound: true };
+        /* Primary: Cloudflare's blocking resolver, the only one of the two
+           that carries a malware/phishing blocklist. 8s ceiling. */
+        const primary = await fetchJsonWithTimeout(
+          'https://security.cloudflare-dns.com/dns-query?name=' + encodeURIComponent(host) + '&type=A',
+          { headers: { accept: 'application/dns-json' } }, 8000);
+
+        if (primary.ok) {
+          const answers = (primary.data.Answer || []).map((a) => a.data);
+          result.dns = {
+            source: 'cloudflare',
+            answers: answers,
+            blocked: answers.some((a) => a === '0.0.0.0' || a === '::' || a === '::1'),
+            empty: !answers.length
+          };
         } else {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          result.attempts.push({ source: 'Cloudflare', reason: primary.reason, status: primary.status, ms: primary.ms });
+          /* Secondary: Google Public DNS resolves the name but carries no
+             blocklist, so its answer can only ever be reported as unknown. */
+          const secondary = await fetchJsonWithTimeout(
+            'https://dns.google/resolve?name=' + encodeURIComponent(host) + '&type=A', {}, 8000);
+          if (secondary.ok) {
+            const answers = (secondary.data.Answer || []).filter((a) => a.type === 1).map((a) => a.data);
+            result.dns = { source: 'google', answers: answers, blocked: null, empty: !answers.length };
+          } else {
+            result.attempts.push({ source: 'Google DNS', reason: secondary.reason, status: secondary.status, ms: secondary.ms });
+          }
+        }
+
+        /* Domain record. 10s ceiling, invalid JSON is its own case. */
+        const rdap = await fetchJsonWithTimeout('https://rdap.org/domain/' + encodeURIComponent(domain), {}, 10000);
+        if (!rdap.ok) {
+          if (rdap.reason === 'http' && rdap.status === 404) {
+            result.rdap = { registered: null, registrar: null, notFound: true };
+          } else {
+            result.errors.push('RDAP: ' + reasonText(rdap, 'rdap'));
+          }
+        } else {
+          const data = rdap.data;
           const events = data.events || [];
           const reg = events.find((e) => e.eventAction === 'registration');
           const registrar = (data.entities || []).find((e) => (e.roles || []).indexOf('registrar') !== -1);
@@ -421,7 +460,10 @@
           result.rdap = { registered: reg ? reg.eventDate : null, registrar: registrarName, status: data.status || [] };
         }
       } catch (err) {
-        result.errors.push('RDAP: ' + err.message);
+        /* Nothing above should throw, but if it does the panel still reports. */
+        result.errors.push(t('common.error') + ': ' + (err && err.message ? err.message : String(err)));
+      } finally {
+        btn.disabled = false;
       }
 
       paintResult(result, out);
@@ -446,8 +488,8 @@
         else if (d.empty) badge = '<span class="badge warn">' + ui.esc(t('sec.dnsNoAnswer')) + '</span>';
         else badge = '<span class="badge accent">' + ui.esc(t('sec.dnsClean')) + '</span>';
       } else {
-        /* Resolved, but no blocklist was consulted: say so instead of implying clean. */
-        badge = '<span class="badge warn">' + ui.esc(t('common.unknown')) + '</span>';
+        /* Resolved by the non-blocking resolver: unknown, never clean. */
+        badge = '<span class="badge warn">' + ui.esc(t('sec.dnsNotChecked')) + '</span>';
         extra = '<div class="tiny faint" style="margin-top:4px">' + ui.esc(t('sec.dnsFallbackNote')) + '</div>';
       }
       parts.push('<div class="row between" style="margin-top:10px"><span class="small">' + ui.esc(t('sec.dns')) + '</span>' + badge + '</div>' +
@@ -472,6 +514,18 @@
       parts.push('<div class="row between" style="margin-top:10px"><span class="small">' + ui.esc(t('sec.registry')) + '</span>' +
         '<span class="badge accent">' + ui.esc(age) + '</span></div>' +
         '<div class="tiny faint" style="margin-top:4px">' + ui.esc(detail.join(' · ')) + '</div>');
+    }
+
+    if (!result.dns) {
+      /* No resolver answered at all: say the check did not happen. */
+      parts.push('<div class="alert bad" style="margin-top:10px">' + ui.icon('alert') + '<div class="small">' +
+        '<strong>' + ui.esc(t('sec.dnsNotChecked')) + '</strong>' +
+        '<div style="margin-top:4px">' + ui.esc(t('sec.dnsNone')) + '</div></div></div>');
+    }
+
+    if (result.attempts && result.attempts.length) {
+      parts.push('<div class="tiny faint" style="margin-top:8px">' + ui.esc(t('sec.attempts')) + ': ' +
+        result.attempts.map((a) => ui.esc(a.source + ' — ' + reasonText(a, 'dns') + ' (' + a.ms + ' ms)')).join(' · ') + '</div>');
     }
 
     if (result.errors.length) {
