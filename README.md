@@ -95,7 +95,7 @@ icons/                     App icons (192, 512, maskable) and favicon
 
 **Performance centre** — JavaScript execution benchmark, a 2,500-node render/layout measurement, a two-second animation frame count, main-thread task delay, page resource timing and navigation timing. Runs are stored so you can compare them, and the report downloads as a self-contained HTML file.
 
-**Security centre** — local password strength analysis with pattern checks and an entropy estimate, strong password generation, a link reputation lookup that sends **only the hostname** to Cloudflare's security DNS and to the domain registry (RDAP) after you tick consent, an HTTPS explanation, the site's own permission states, and protection tips. Nothing you type is stored or transmitted.
+**Security centre** — the link check is bounded and fails honestly: every external call has an 8–10 second ceiling, a failure is typed (unreachable, timeout, HTTP error, response that is not a DNS or registry record), the resolver attempt line names which service failed and why, and a check that could not consult the blocklist is labelled **Blocklist not checked** rather than clean. Plain `http://` links get their own warning. Local password strength analysis with pattern checks and an entropy estimate, strong password generation, a link reputation lookup that sends **only the hostname** to Cloudflare's security DNS and to the domain registry (RDAP) after you tick consent, an HTTPS explanation, the site's own permission states, and protection tips. Nothing you type is stored or transmitted.
 
 **Settings** — theme, accent colour, font size, motion, language (English/العربية with full RTL), notification permission, local statistics switch, export/import of settings as JSON, and a reset that clears only HAMO CONTROL data.
 
@@ -135,4 +135,4 @@ The worker cache is versioned (`hamo-control-v<version>`). Each release bumps th
 
 ## 10. Version
 
-1.1.1 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
+1.1.2 — review pass: registrar line in the link report, local-time day statistics, pattern-aware password scoring with an explicit estimate disclaimer, a link check that states its limits and never calls a link safe, public-suffix-aware base-domain extraction, versioned service worker with an update prompt, and per-browser explanations where battery, memory or network readings are unavailable.
