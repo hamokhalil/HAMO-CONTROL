@@ -119,7 +119,7 @@
     const dateEl = document.getElementById('clockDate');
     const dashClock = () => {
       const now = new Date();
-      const locale = HC.i18n.lang === 'ar' ? 'ar-EG' : 'en-GB';
+      const locale = HC.fmtLocale();
       if (timeEl) timeEl.textContent = now.toLocaleTimeString(locale, { hour12: false });
       if (dateEl) {
         dateEl.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -263,7 +263,7 @@
         'align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;' +
         'background:var(--panel-solid);border:1px solid var(--border-strong);box-shadow:var(--shadow);font-size:.86rem'
     }, '<span>' + ui.esc(t('msg.newVersion')) + '</span>');
-    const btn = ui.el('button', { class: 'btn primary sm', text: t('common.refresh') });
+    const btn = ui.el('button', { class: 'btn primary sm', text: t('update.reload') });
     btn.addEventListener('click', async () => {
       const reg = HC.app.registration || await navigator.serviceWorker.getRegistration();
       if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -291,6 +291,8 @@
     document.getElementById('langToggle').innerHTML = ui.icon('globe');
     document.getElementById('navToggle').innerHTML = ui.icon('menu');
     document.getElementById('installBtn').innerHTML = ui.icon('download');
+    document.getElementById('installBtn').title = t('app.installTitle');
+    document.getElementById('installBtn').setAttribute('aria-label', t('app.installTitle'));
 
     buildNav();
     wireTopbar();
@@ -301,7 +303,7 @@
     document.getElementById('brandName').textContent = t('app.name');
     document.getElementById('brandTag').textContent = t('app.tagline');
     const footText = document.querySelector('.side-foot-text');
-    if (footText) footText.textContent = 'v' + HC.VERSION;
+    if (footText) footText.textContent = t('side.build') + ' · v' + HC.VERSION;
 
     HC.store.countVisit();
 
@@ -310,11 +312,11 @@
     window.addEventListener('hashchange', () => mount(parseRoute(), true));
 
     const steps = [
-      [18, 'reading settings'],
-      [42, 'loading modules'],
-      [68, 'preparing storage'],
-      [88, 'warming interface'],
-      [100, 'ready']
+      [18, t('boot.step1')],
+      [42, t('boot.step2')],
+      [68, t('boot.step3')],
+      [88, t('boot.step4')],
+      [100, t('boot.ready')]
     ];
     let i = 0;
     const tick = () => {
